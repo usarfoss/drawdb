@@ -7,6 +7,7 @@ import {
   tableWidth,
 } from "../data/constants";
 import { calcPath } from "../utils/calcPath";
+import { calcPathAdvanced } from "../utils/calcPathAdvanced";
 
 function Table({ table, grab }) {
   const [isHovered, setIsHovered] = useState(false);
@@ -120,18 +121,20 @@ function Relationship({ relationship, tables }) {
     <g className="select-none">
       <path
         ref={pathRef}
-        d={calcPath({
+        d={calcPathAdvanced({
           startFieldIndex: relationship.startFieldId,
           endFieldIndex: relationship.endFieldId,
           startTable: {
             x: tables[relationship.startTableId].x,
             y: tables[relationship.startTableId].y,
+            id: tables[relationship.startTableId].id,
           },
           endTable: {
             x: tables[relationship.endTableId].x,
             y: tables[relationship.endTableId].y,
+            id: tables[relationship.endTableId].id,
           },
-        })}
+        }, tableWidth, zoom, tables)}
         stroke="gray"
         fill="none"
         strokeWidth={2}
