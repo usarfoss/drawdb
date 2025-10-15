@@ -257,6 +257,8 @@ const en = {
     bulk_update: "Bulk update",
     multiselect: "Multiselect",
     export_saved_data: "Export saved data",
+    save_to_google_drive: "Save to Google Drive",
+    open_from_google_drive: "Open from Google Drive",
     dbml_view: "DBML view",
     tab_view: "Tab view",
     label: "Label",
