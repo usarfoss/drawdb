@@ -81,7 +81,27 @@ export function toPostgres(diagram) {
         )
         .join("\n");
 
-      return `CREATE TABLE IF NOT EXISTS "${table.name}" (\n${fieldDefinitions}${primaryKeyClause}${inheritsClause};\n\n${commentStatements}\n${indexStatements}`;
+      const partitionByClause =
+        table.partitioning && table.partitioning.type && table.partitioning.type !== "none"
+          ? `\nPARTITION BY ${table.partitioning.type.toUpperCase()} (${(table.partitioning.expressions || [])
+              .map((e) => e)
+              .join(", ")});`
+          : ";";
+
+      const baseTableSql = `CREATE TABLE IF NOT EXISTS "${table.name}" (\n${fieldDefinitions}${primaryKeyClause}${inheritsClause}${partitionByClause}\n\n${commentStatements}\n${indexStatements}`;
+
+      const partitionTablesSql =
+        table.partitioning && Array.isArray(table.partitioning.partitions)
+          ? table.partitioning.partitions
+              .map((p) => {
+                const valuesClause = p.values && p.values.trim() !== "" ? ` ${p.values}` : "";
+                const tablespaceClause = p.tablespace && p.tablespace.trim() !== "" ? ` TABLESPACE ${p.tablespace}` : "";
+                return `CREATE TABLE IF NOT EXISTS "${p.name}" PARTITION OF "${table.name}"${valuesClause}${tablespaceClause};`;
+              })
+              .join("\n")
+          : "";
+
+      return [baseTableSql, partitionTablesSql].filter(Boolean).join("\n");
     })
     .join("\n\n");
 

@@ -48,6 +48,7 @@ export default function DiagramContextProvider({ children }) {
             },
           ],
           comment: "",
+          partitioning: { type: "none", expressions: [], partitions: [] },
           indices: [],
           color: defaultBlue,
         },
