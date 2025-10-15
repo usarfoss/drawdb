@@ -28,6 +28,8 @@ export default function Relationship({ data }) {
       endFieldIndex: endTable.fields.findIndex((f) => f.id === data.endFieldId),
       startTable: { x: startTable.x, y: startTable.y },
       endTable: { x: endTable.x, y: endTable.y },
+      startTableId: startTable.id,
+      endTableId: endTable.id,
     };
   }, [tables, data]);
 
@@ -115,7 +117,7 @@ export default function Relationship({ data }) {
       <g className="select-none group" onDoubleClick={edit}>
         {/* invisible wider path for better hover ux */}
         <path
-          d={calcPath(pathValues, settings.tableWidth)}
+          d={calcPath(pathValues, settings.tableWidth, 1, tables)}
           fill="none"
           stroke="transparent"
           strokeWidth={12}
@@ -123,7 +125,7 @@ export default function Relationship({ data }) {
         />
         <path
           ref={pathRef}
-          d={calcPath(pathValues, settings.tableWidth)}
+          d={calcPath(pathValues, settings.tableWidth, 1, tables)}
           className="relationship-path"
           fill="none"
           cursor="pointer"
