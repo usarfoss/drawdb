@@ -53,7 +53,7 @@ export default function Table({
 
   const isSelected = useMemo(() => {
     return (
-      (selectedElement.id == tableData.id &&
+      (selectedElement.id === tableData.id &&
         selectedElement.element === ObjectType.TABLE) ||
       bulkSelectedElements.some(
         (e) => e.type === ObjectType.TABLE && e.id === tableData.id,

@@ -433,7 +433,7 @@ export default function Canvas() {
         ctrlKey: e.ctrlKey,
         metaKey: e.metaKey,
       });
-      if (elementPointerDown !== null) {
+      if (elementPointerDown) {
         handlePointerDownOnElement(e, elementPointerDown);
       }
       pointer.setStyle("crosshair");
@@ -454,7 +454,7 @@ export default function Canvas() {
   };
 
   const didDrag = () => {
-    if (!isDragging()) return false;
+    if (!isDragging() || bulkSelectedElements.length === 0) return false;
     // checking any element is sufficient
     const { currentCoords, initialCoords } = bulkSelectedElements[0];
     return (
@@ -463,11 +463,13 @@ export default function Canvas() {
   };
 
   const didResize = (id) => {
+    const area = areas.find(a => a.id === id);
+    if (!area) return false;
     return !(
-      areas[id].x === areaInitDimensions.x &&
-      areas[id].y === areaInitDimensions.y &&
-      areas[id].width === areaInitDimensions.width &&
-      areas[id].height === areaInitDimensions.height
+      area.x === areaInitDimensions.x &&
+      area.y === areaInitDimensions.y &&
+      area.width === areaInitDimensions.width &&
+      area.height === areaInitDimensions.height
     );
   };
 

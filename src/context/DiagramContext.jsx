@@ -101,7 +101,7 @@ export default function DiagramContextProvider({ children }) {
       setSelectedElement((prev) => ({
         ...prev,
         element: ObjectType.NONE,
-        id: null,
+        id: -1,
         open: false,
       }));
     }
@@ -185,7 +185,7 @@ export default function DiagramContextProvider({ children }) {
             element: ObjectType.RELATIONSHIP,
             data: {
               relationship: data,
-              index: prevUndo.length
+              index: prev.length
             },
             message: t("add_relationship"),
           },
@@ -196,7 +196,9 @@ export default function DiagramContextProvider({ children }) {
     } else {
       setRelationships((prev) => {
         const temp = prev.slice();
-        temp.splice(data.index, 0, data.relationship || data);
+        const relationship = data.relationship || data;
+        const index = typeof data.index === 'number' ? data.index : temp.length;
+        temp.splice(index, 0, relationship);
         return temp;
       });
     }
