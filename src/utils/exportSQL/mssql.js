@@ -31,7 +31,7 @@ GO
   }
 }
 
-export function toMSSQL(diagram) {
+export function toMSSQL(diagram, generateForeignKeys = true) {
   const tablesSql = diagram.tables
     .map((table) => {
       const fieldsSql = table.fields
@@ -92,7 +92,7 @@ export function toMSSQL(diagram) {
     })
     .join("\n");
 
-  const referencesSql = diagram.references
+  const referencesSql = generateForeignKeys ? diagram.references
     .map((r) => {
       const startTable = diagram.tables.find((t) => t.id === r.startTableId);
       const endTable = diagram.tables.find((t) => t.id === r.endTableId);
@@ -110,7 +110,7 @@ REFERENCES [${endTable.name}]([${endField.name}])
 ON UPDATE ${r.updateConstraint.toUpperCase()} ON DELETE ${r.deleteConstraint.toUpperCase()};
 GO`;
     })
-    .join("");
+    .join("") : "";
 
-  return `${tablesSql}\n${referencesSql}`;
+  return `${tablesSql}${referencesSql ? `\n${referencesSql}` : ""}`;
 }

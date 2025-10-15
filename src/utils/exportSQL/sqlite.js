@@ -2,10 +2,10 @@ import { exportFieldComment, getInlineFK, parseDefault } from "./shared";
 
 import { dbToTypes } from "../../data/datatypes";
 
-export function toSqlite(diagram) {
+export function toSqlite(diagram, generateForeignKeys = true) {
   return diagram.tables
     .map((table) => {
-      const inlineFK = getInlineFK(table, diagram);
+      const inlineFK = getInlineFK(table, diagram, generateForeignKeys);
       return `${
         table.comment === "" ? "" : `/* ${table.comment} */\n`
       }CREATE TABLE IF NOT EXISTS "${table.name}" (\n${table.fields

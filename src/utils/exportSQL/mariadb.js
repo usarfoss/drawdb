@@ -17,7 +17,7 @@ function parseType(field) {
   return res;
 }
 
-export function toMariaDB(diagram) {
+export function toMariaDB(diagram, generateForeignKeys = true) {
   return `${diagram.tables
     .map(
       (table) =>
@@ -55,7 +55,7 @@ export function toMariaDB(diagram) {
           )
           .join("")}`}`,
     )
-    .join("\n")}\n${diagram.references
+    .join("\n")}${generateForeignKeys ? `\n${diagram.references
     .map((r) => {
       const { name: startName, fields: startFields } = diagram.tables.find(
         (t) => t.id === r.startTableId,
@@ -70,5 +70,5 @@ export function toMariaDB(diagram) {
         endFields.find((f) => f.id === r.endFieldId).name
       }\`)\nON UPDATE ${r.updateConstraint.toUpperCase()} ON DELETE ${r.deleteConstraint.toUpperCase()};`;
     })
-    .join("\n")}`;
+    .join("\n")}` : ""}`;
 }

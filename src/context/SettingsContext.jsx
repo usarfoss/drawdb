@@ -13,6 +13,7 @@ const defaultSettings = {
   showRelationshipLabels: true,
   tableWidth: tableWidth,
   showDebugCoordinates: false,
+  generateForeignKeys: true,
 };
 
 export const SettingsContext = createContext(defaultSettings);

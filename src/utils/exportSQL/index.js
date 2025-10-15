@@ -6,20 +6,20 @@ import { toOracleSQL } from "./oraclesql";
 import { toPostgres } from "./postgres";
 import { toSqlite } from "./sqlite";
 
-export function exportSQL(diagram) {
+export function exportSQL(diagram, generateForeignKeys = true) {
   switch (diagram.database) {
     case DB.SQLITE:
-      return toSqlite(diagram);
+      return toSqlite(diagram, generateForeignKeys);
     case DB.MYSQL:
-      return toMySQL(diagram);
+      return toMySQL(diagram, generateForeignKeys);
     case DB.POSTGRES:
-      return toPostgres(diagram);
+      return toPostgres(diagram, generateForeignKeys);
     case DB.MARIADB:
-      return toMariaDB(diagram);
+      return toMariaDB(diagram, generateForeignKeys);
     case DB.MSSQL:
-      return toMSSQL(diagram);
+      return toMSSQL(diagram, generateForeignKeys);
     case DB.ORACLESQL:
-      return toOracleSQL(diagram);
+      return toOracleSQL(diagram, generateForeignKeys);
     default:
       return "";
   }

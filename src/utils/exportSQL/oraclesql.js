@@ -1,7 +1,7 @@
 import { dbToTypes } from "../../data/datatypes";
 import { parseDefault } from "./shared";
 
-export function toOracleSQL(diagram) {
+export function toOracleSQL(diagram, generateForeignKeys = true) {
   return `${diagram.tables
     .map(
       (table) =>
@@ -45,7 +45,7 @@ export function toOracleSQL(diagram) {
           )
           .join("")}`}`,
     )
-    .join("\n")}\n${diagram.references
+    .join("\n")}${generateForeignKeys ? `\n${diagram.references
     .map((r) => {
       const { name: startName, fields: startFields } = diagram.tables.find(
         (t) => t.id === r.startTableId,
@@ -59,5 +59,5 @@ export function toOracleSQL(diagram) {
         endFields.find((f) => f.id === r.endFieldId).name
       }")\nON UPDATE ${r.updateConstraint.toUpperCase()} ON DELETE ${r.deleteConstraint.toUpperCase()};`;
     })
-    .join("\n")}`;
+    .join("\n")}` : ""}`;
 }
