@@ -39,6 +39,32 @@ export const tableSchema = {
     },
     comment: { type: "string" },
     locked: { type: "boolean" },
+    partitioning: {
+      type: "object",
+      properties: {
+        type: {
+          type: "string",
+          enum: ["none", "range", "list", "hash"],
+        },
+        expressions: {
+          type: "array",
+          items: { type: "string" },
+        },
+        partitions: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              name: { type: "string" },
+              values: { type: "string" },
+              tablespace: { type: "string" },
+            },
+            required: ["name"],
+          },
+        },
+      },
+      required: ["type", "expressions", "partitions"],
+    },
     indices: {
       type: "array",
       items: {
