@@ -740,9 +740,25 @@ export default function Canvas() {
               }}
             />
           ))}
-          {relationships.map((e, i) => (
-            <Relationship key={i} data={e} />
-          ))}
+          {relationships.map((e, i) => {
+            // Calculate relationships sharing the same start or end field
+            const relatedRelationships = relationships.filter(
+              (r) =>
+                (r.startTableId === e.startTableId && r.startFieldId === e.startFieldId) ||
+                (r.endTableId === e.endTableId && r.endFieldId === e.endFieldId)
+            );
+            const relationshipIndex = relatedRelationships.findIndex((r) => r.id === e.id);
+            const totalRelated = relatedRelationships.length;
+
+            return (
+              <Relationship
+                key={i}
+                data={e}
+                relationshipIndex={relationshipIndex}
+                totalRelated={totalRelated}
+              />
+            );
+          })}
           {tables.map((table) => (
             <Table
               key={table.id}
