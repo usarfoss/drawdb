@@ -55,28 +55,38 @@ export default function FieldDetails({ data, tid }) {
           setRedoStack([]);
         }}
       />
-      {(data.type === "ENUM" || data.type === "SET") && (
+      {(dbToTypes[database][data.type]?.hasEnumValues || data.type === "SET") && (
         <>
           <div className="font-semibold mb-1">
-            {data.type} {t("values")}
+            {data.type === "SET" ? "SET" : "ENUM"} {t("values")}
           </div>
           <TagInput
             separator={[",", ", ", " ,"]}
-            value={data.values}
+            value={data.enumValues || data.values}
             validateStatus={
-              !data.values || data.values.length === 0 ? "error" : "default"
+              (!data.enumValues && !data.values) || 
+              (data.enumValues?.length === 0 && data.values?.length === 0) 
+                ? "error" 
+                : "default"
             }
             addOnBlur
             className="my-2"
             placeholder={t("use_for_batch_input")}
             onChange={(v) => {
               if (layout.readOnly) return;
-              updateField(tid, data.id, { values: v });
+              updateField(tid, data.id, { 
+                values: data.type === "SET" ? v : undefined,
+                enumValues: data.type === "ENUM" ? v : undefined 
+              });
             }}
-            onFocus={() => setEditField({ values: data.values })}
+            onFocus={() => setEditField({ 
+              values: data.values,
+              enumValues: data.enumValues 
+            })}
             onBlur={() => {
               if (
-                JSON.stringify(editField.values) === JSON.stringify(data.values)
+                JSON.stringify(editField.values) === JSON.stringify(data.values) &&
+                JSON.stringify(editField.enumValues) === JSON.stringify(data.enumValues)
               )
                 return;
               setUndoStack((prev) => [
@@ -160,6 +170,40 @@ export default function FieldDetails({ data, tid }) {
                   fid: data.id,
                   undo: editField,
                   redo: { size: e.target.value },
+                  message: t("edit_table", {
+                    tableName: table.name,
+                    extra: "[field]",
+                  }),
+                },
+              ]);
+              setRedoStack([]);
+            }}
+          />
+        </>
+      )}
+      {dbToTypes[database][data.type]?.hasCustomTypeName && (
+        <>
+          <div className="font-semibold">{t("custom_type_name")}</div>
+          <Input
+            className="my-2 w-full"
+            placeholder={t("enter_custom_type")}
+            value={data.customTypeName}
+            readonly={layout.readOnly}
+            validateStatus={!data.customTypeName ? "error" : "default"}
+            onChange={(value) => updateField(tid, data.id, { customTypeName: value })}
+            onFocus={(e) => setEditField({ customTypeName: e.target.value })}
+            onBlur={(e) => {
+              if (e.target.value === editField.customTypeName) return;
+              setUndoStack((prev) => [
+                ...prev,
+                {
+                  action: Action.EDIT,
+                  element: ObjectType.TABLE,
+                  component: "field",
+                  tid: tid,
+                  fid: data.id,
+                  undo: editField,
+                  redo: { customTypeName: e.target.value },
                   message: t("edit_table", {
                     tableName: table.name,
                     extra: "[field]",

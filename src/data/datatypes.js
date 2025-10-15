@@ -346,6 +346,31 @@ const defaultTypesBase = {
     hasPrecision: false,
     noDefault: true,
   },
+  ENUM: {
+    type: "ENUM",
+    color: enumSetColor,
+    checkDefault: (field) => {
+      if (!field.enumValues || !Array.isArray(field.enumValues) || field.enumValues.length === 0) return false;
+      return field.enumValues.includes(field.default);
+    },
+    hasCheck: false,
+    isSized: false,
+    hasPrecision: false,
+    hasEnumValues: true,
+    canIncrement: false,
+  },
+  CUSTOM: {
+    type: "CUSTOM",
+    color: otherColor,
+    checkDefault: (field) => {
+      return true; // Custom types allow any default value since we can't validate them
+    },
+    hasCheck: false,
+    isSized: false,
+    hasPrecision: false,
+    hasCustomTypeName: true,
+    canIncrement: false,
+  },
 };
 
 export const defaultTypes = new Proxy(defaultTypesBase, {
