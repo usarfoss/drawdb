@@ -1088,7 +1088,7 @@ export default function ControlPanel({
             types: types,
             database: database,
             enums: enums,
-          });
+          }, settings.generateForeignKeys);
           setExportData((prev) => ({
             ...prev,
             data: src,

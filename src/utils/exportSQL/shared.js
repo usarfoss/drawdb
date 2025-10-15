@@ -30,7 +30,9 @@ export function exportFieldComment(comment) {
     .join("");
 }
 
-export function getInlineFK(table, obj) {
+export function getInlineFK(table, obj, generateForeignKeys = true) {
+  if (!generateForeignKeys) return "";
+
   let fks = [];
   obj.references.forEach((r) => {
     if (r.startTableId === table.id) {

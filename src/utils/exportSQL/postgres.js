@@ -1,7 +1,7 @@
 import { escapeQuotes, exportFieldComment, parseDefault } from "./shared";
 import { dbToTypes } from "../../data/datatypes";
 
-export function toPostgres(diagram) {
+export function toPostgres(diagram, generateForeignKeys = true) {
   const enumStatements = diagram.enums
     .map(
       (e) =>
@@ -85,7 +85,7 @@ export function toPostgres(diagram) {
     })
     .join("\n\n");
 
-  const foreignKeyStatements = diagram.references
+  const foreignKeyStatements = generateForeignKeys ? diagram.references
     .map((r) => {
       const startTable = diagram.tables.find((t) => t.id === r.startTableId);
       const endTable = diagram.tables.find((t) => t.id === r.endTableId);
@@ -99,7 +99,7 @@ export function toPostgres(diagram) {
       return `ALTER TABLE "${startTable.name}"\nADD FOREIGN KEY("${startField.name}") REFERENCES "${endTable.name}"("${endField.name}")\nON UPDATE ${r.updateConstraint.toUpperCase()} ON DELETE ${r.deleteConstraint.toUpperCase()};`;
     })
     .filter(Boolean)
-    .join("\n");
+    .join("\n") : "";
 
   return [
     enumStatements,

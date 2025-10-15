@@ -230,5 +230,39 @@ export function getIssues(diagram) {
     }
   });
 
+  // Check for circular type references
+  const visitedTypes = new Set();
+
+  function checkCircularTypeReferences(typeName, visited = []) {
+    if (visited.includes(typeName)) {
+      issues.push(
+        i18n.t("circular_type_reference", {
+          typeName: typeName,
+        }),
+      );
+      return;
+    }
+
+    visited.push(typeName);
+    visitedTypes.add(typeName);
+
+    const currentType = diagram.types.find((t) => t.name === typeName);
+    if (!currentType) return;
+
+    currentType.fields.forEach((field) => {
+      // Check if the field type references another custom type
+      const referencedType = diagram.types.find((t) => t.name === field.type);
+      if (referencedType && field.type !== typeName) {
+        checkCircularTypeReferences(field.type, [...visited]);
+      }
+    });
+  }
+
+  diagram.types.forEach((type) => {
+    if (!visitedTypes.has(type.name)) {
+      checkCircularTypeReferences(type.name);
+    }
+  });
+
   return issues;
 }

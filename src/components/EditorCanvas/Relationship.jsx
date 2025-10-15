@@ -8,12 +8,13 @@ import RelationshipInfo from "../EditorSidePanel/RelationshipsTab/RelationshipIn
 
 const labelFontSize = 16;
 
-export default function Relationship({ data }) {
+export default function Relationship({ data, relationshipIndex = 0, totalRelated = 1 }) {
   const { settings } = useSettings();
   const { tables } = useDiagram();
   const { layout } = useLayout();
   const { selectedElement, setSelectedElement } = useSelect();
   const { t } = useTranslation();
+  const [isHovered, setIsHovered] = useState(false);
 
   const pathValues = useMemo(() => {
     const startTable = tables.find((t) => t.id === data.startTableId);
@@ -69,6 +70,8 @@ export default function Relationship({ data }) {
   let labelHeight = labelRef.current?.getBBox().height ?? 0;
 
   const cardinalityOffset = 28;
+  // Calculate perpendicular offset for multiple relationships on same field
+  const lateralOffset = totalRelated > 1 ? (relationshipIndex - (totalRelated - 1) / 2) * 20 : 0;
 
   if (pathRef.current) {
     const pathLength = pathRef.current.getTotalLength();
@@ -78,13 +81,25 @@ export default function Relationship({ data }) {
     labelY = labelPoint.y + (labelHeight ?? 0) / 2;
 
     const point1 = pathRef.current.getPointAtLength(cardinalityOffset);
-    cardinalityStartX = point1.x;
-    cardinalityStartY = point1.y;
     const point2 = pathRef.current.getPointAtLength(
       pathLength - cardinalityOffset,
     );
-    cardinalityEndX = point2.x;
-    cardinalityEndY = point2.y;
+
+    // Calculate perpendicular offset for start cardinality
+    const startTangent = pathRef.current.getPointAtLength(cardinalityOffset + 1);
+    const startAngle = Math.atan2(startTangent.y - point1.y, startTangent.x - point1.x);
+    const startPerpAngle = startAngle + Math.PI / 2;
+
+    cardinalityStartX = point1.x + Math.cos(startPerpAngle) * lateralOffset;
+    cardinalityStartY = point1.y + Math.sin(startPerpAngle) * lateralOffset;
+
+    // Calculate perpendicular offset for end cardinality
+    const endTangent = pathRef.current.getPointAtLength(pathLength - cardinalityOffset - 1);
+    const endAngle = Math.atan2(point2.y - endTangent.y, point2.x - endTangent.x);
+    const endPerpAngle = endAngle + Math.PI / 2;
+
+    cardinalityEndX = point2.x + Math.cos(endPerpAngle) * lateralOffset;
+    cardinalityEndY = point2.y + Math.sin(endPerpAngle) * lateralOffset;
   }
 
   const edit = () => {
@@ -112,7 +127,12 @@ export default function Relationship({ data }) {
 
   return (
     <>
-      <g className="select-none group" onDoubleClick={edit}>
+      <g
+        className="select-none group"
+        onDoubleClick={edit}
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+      >
         {/* invisible wider path for better hover ux */}
         <path
           d={calcPath(pathValues, settings.tableWidth)}
@@ -127,6 +147,11 @@ export default function Relationship({ data }) {
           className="relationship-path"
           fill="none"
           cursor="pointer"
+          style={{
+            strokeWidth: isHovered ? 3 : 2,
+            stroke: isHovered ? "#0ea5e9" : undefined,
+            transition: "stroke-width 0.2s, stroke 0.2s"
+          }}
         />
         {settings.showRelationshipLabels && (
           <text
@@ -147,13 +172,51 @@ export default function Relationship({ data }) {
               x={cardinalityStartX}
               y={cardinalityStartY}
               text={cardinalityStart}
+              isHovered={isHovered}
             />
             <CardinalityLabel
               x={cardinalityEndX}
               y={cardinalityEndY}
               text={cardinalityEnd}
+              isHovered={isHovered}
             />
           </>
+        )}
+        {/* Tooltip on hover */}
+        {isHovered && (
+          <g>
+            <rect
+              x={labelX - 10}
+              y={labelY - labelHeight - 35}
+              rx={4}
+              ry={4}
+              width={Math.max(labelWidth + 20, 150)}
+              height={45}
+              fill={settings.mode === "dark" ? "#1f2937" : "white"}
+              stroke={settings.mode === "dark" ? "#374151" : "#d1d5db"}
+              strokeWidth={1}
+              style={{
+                filter: "drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1))"
+              }}
+            />
+            <text
+              x={labelX}
+              y={labelY - labelHeight - 18}
+              fill={settings.mode === "dark" ? "#e5e7eb" : "#111827"}
+              fontSize={12}
+              fontWeight={600}
+            >
+              {data.name}
+            </text>
+            <text
+              x={labelX}
+              y={labelY - labelHeight - 5}
+              fill={settings.mode === "dark" ? "#9ca3af" : "#6b7280"}
+              fontSize={10}
+            >
+              {data.cardinality}
+            </text>
+          </g>
         )}
       </g>
       <SideSheet
@@ -181,7 +244,7 @@ export default function Relationship({ data }) {
   );
 }
 
-function CardinalityLabel({ x, y, text, r = 12, padding = 14 }) {
+function CardinalityLabel({ x, y, text, r = 12, padding = 14, isHovered = false }) {
   const [textWidth, setTextWidth] = useState(0);
   const textRef = useRef(null);
 
@@ -201,8 +264,11 @@ function CardinalityLabel({ x, y, text, r = 12, padding = 14 }) {
         ry={r}
         width={textWidth + padding}
         height={r * 2}
-        fill="grey"
+        fill={isHovered ? "#0ea5e9" : "grey"}
         className="group-hover:fill-sky-600"
+        style={{
+          transition: "fill 0.2s"
+        }}
       />
       <text
         ref={textRef}
