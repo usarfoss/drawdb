@@ -42,19 +42,19 @@ export function fromPostgres(ast, diagramDb = DB.GENERIC) {
             field.name = d.column.column.expr.value;
 
             let type = types.find((t) =>
-              new RegExp(`^(${t.name}|"${t.name}")$`).test(
+              new RegExp(`^(${t.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}|"${t.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}")$`).test(
                 d.definition.dataType,
               ),
             )?.name;
             type ??= enums.find((t) =>
-              new RegExp(`^(${t.name}|"${t.name}")$`).test(
+              new RegExp(`^(${t.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}|"${t.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}")$`).test(
                 d.definition.dataType,
               ),
             )?.name;
 
             type ??=
-              dbToTypes[diagramDb][d.definition.dataType.toUpperCase()].type;
-            type ??= affinity[diagramDb][d.definition.dataType.toUpperCase()];
+              dbToTypes[diagramDb]?.[d.definition.dataType.toUpperCase()]?.type;
+            type ??= affinity[diagramDb]?.[d.definition.dataType.toUpperCase()];
 
             field.type = type;
 
