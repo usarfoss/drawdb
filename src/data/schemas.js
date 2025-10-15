@@ -18,6 +18,11 @@ export const tableSchema = {
           primary: { type: "boolean" },
           unique: { type: "boolean" },
           notNull: { type: "boolean" },
+          enumValues: {
+            type: "array",
+            items: { type: "string" }
+          },
+          customTypeName: { type: "string" },
           increment: { type: "boolean" },
           comment: { type: "string" },
           size: { type: ["string", "number"] },

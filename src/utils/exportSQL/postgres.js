@@ -24,6 +24,20 @@ export function toPostgres(diagram) {
     )
     .join("\n");
 
+  const enumTypeStatements = diagram.tables
+    .map((table) => 
+      table.fields
+        .filter(field => field.type === "ENUM" && field.enumValues)
+        .map(field => 
+          `CREATE TYPE "${field.name}_enum_type" AS ENUM (\n\t${
+            field.enumValues.map(val => `'${escapeQuotes(val)}'`).join(",\n\t")
+          }\n);\n`
+        )
+        .join("\n")
+    )
+    .filter(Boolean)
+    .join("\n");
+
   const tableStatements = diagram.tables
     .map((table) => {
       const inheritsClause =
@@ -36,7 +50,12 @@ export function toPostgres(diagram) {
           (field) =>
             `${exportFieldComment(field.comment)}\t"${
               field.name
-            }" ${field.type}${
+            }" ${
+              field.type === "ENUM" && field.enumValues 
+                ? `${field.name}_enum_type` 
+                : field.type === "CUSTOM" && field.customTypeName 
+                  ? field.customTypeName 
+                  : field.type}${
               field.size ? `(${field.size})` : ""
             }${field.isArray ? " ARRAY" : ""}${field.notNull ? " NOT NULL" : ""}${
               field.unique ? " UNIQUE" : ""
@@ -106,7 +125,10 @@ export function toPostgres(diagram) {
     enumStatements.trim() && typeStatements
       ? "\n" + typeStatements
       : typeStatements,
-    tableStatements,
+    enumTypeStatements,
+    enumTypeStatements.trim() && tableStatements
+      ? "\n" + tableStatements
+      : tableStatements,
     foreignKeyStatements,
   ]
     .filter(Boolean)

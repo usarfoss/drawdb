@@ -45,6 +45,8 @@ const en = {
     duplicate: "Duplicate",
     delete: "Delete",
     copy_as_image: "Copy as image",
+    custom_type_name: "Custom Type Name",
+    enter_custom_type: "Enter the custom type name",
     view: "View",
     header: "Menubar",
     sidebar: "Sidebar",
