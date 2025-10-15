@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState, useEffect } from "react";
 import { Cardinality, ObjectType, Tab } from "../../data/constants";
 import { calcPath } from "../../utils/calcPath";
+import { calcPathAdvanced } from "../../utils/calcPathAdvanced";
 import { useDiagram, useSettings, useLayout, useSelect } from "../../hooks";
 import { useTranslation } from "react-i18next";
 import { SideSheet } from "@douyinfe/semi-ui";
@@ -26,8 +27,8 @@ export default function Relationship({ data }) {
         (f) => f.id === data.startFieldId,
       ),
       endFieldIndex: endTable.fields.findIndex((f) => f.id === data.endFieldId),
-      startTable: { x: startTable.x, y: startTable.y },
-      endTable: { x: endTable.x, y: endTable.y },
+      startTable: { x: startTable.x, y: startTable.y, id: startTable.id },
+      endTable: { x: endTable.x, y: endTable.y, id: endTable.id },
     };
   }, [tables, data]);
 
@@ -115,7 +116,10 @@ export default function Relationship({ data }) {
       <g className="select-none group" onDoubleClick={edit}>
         {/* invisible wider path for better hover ux */}
         <path
-          d={calcPath(pathValues, settings.tableWidth)}
+          d={settings.useAdvancedPathfinding 
+            ? calcPathAdvanced(pathValues, settings.tableWidth, layout.zoom, tables)
+            : calcPath(pathValues, settings.tableWidth, layout.zoom)
+          }
           fill="none"
           stroke="transparent"
           strokeWidth={12}
@@ -123,7 +127,10 @@ export default function Relationship({ data }) {
         />
         <path
           ref={pathRef}
-          d={calcPath(pathValues, settings.tableWidth)}
+          d={settings.useAdvancedPathfinding 
+            ? calcPathAdvanced(pathValues, settings.tableWidth, layout.zoom, tables)
+            : calcPath(pathValues, settings.tableWidth, layout.zoom)
+          }
           className="relationship-path"
           fill="none"
           cursor="pointer"
