@@ -81,6 +81,7 @@ import { IdContext } from "../Workspace";
 import { socials } from "../../data/socials";
 import { toDBML } from "../../utils/exportAs/dbml";
 import { exportSavedData } from "../../utils/exportSavedData";
+import { uploadJsonToDrive, downloadFileContent } from "../../api/googleDrive";
 import { nanoid } from "nanoid";
 import { getTableHeight } from "../../utils/utils";
 import { deleteFromCache, STORAGE_KEY } from "../../utils/cache";
@@ -741,6 +742,51 @@ export default function ControlPanel({
     setLayout((prev) => ({ ...prev, dbmlEditor: !prev.dbmlEditor }));
   };
   const save = () => setSaveState(State.SAVING);
+  const saveToGoogleDrive = async () => {
+    const payload = {
+      name: `${title}.json`,
+      json: {
+        title,
+        tables,
+        relationships,
+        notes,
+        subjectAreas: areas,
+        database,
+        ...(databases[database].hasTypes && { types }),
+        ...(databases[database].hasEnums && { enums }),
+      },
+    };
+    try {
+      await uploadJsonToDrive(payload);
+      Toast.success(t("saved"));
+    } catch (e) {
+      console.error(e);
+      Toast.error(t("oops_smth_went_wrong"));
+    }
+  };
+
+  const openFromGoogleDrive = async () => {
+    try {
+      // Simple prompt for file ID for now; could be replaced with a picker later
+      const fileId = window.prompt("Enter Google Drive file ID");
+      if (!fileId) return;
+      const content = await downloadFileContent(fileId);
+      const obj = JSON.parse(content);
+      setTables(obj.tables ?? []);
+      setRelationships(obj.relationships ?? []);
+      setAreas(obj.subjectAreas ?? []);
+      setNotes(obj.notes ?? []);
+      if (obj.title) setTitle(obj.title);
+      if (databases[database].hasEnums && obj.enums) setEnums(obj.enums);
+      if (databases[database].hasTypes && obj.types) setTypes(obj.types);
+      setUndoStack([]);
+      setRedoStack([]);
+      Toast.success(t("loading"));
+    } catch (e) {
+      console.error(e);
+      Toast.error(t("oops_smth_went_wrong"));
+    }
+  };
   const recentlyOpenedDiagrams = useLiveQuery(() =>
     db.diagrams.orderBy("lastModified").reverse().limit(10).toArray(),
   );
@@ -804,6 +850,9 @@ export default function ControlPanel({
         function: open,
         shortcut: "Ctrl+O",
       },
+      open_from_google_drive: {
+        function: openFromGoogleDrive,
+      },
       open_recent: {
         children: [
           ...(recentlyOpenedDiagrams && recentlyOpenedDiagrams.length > 0
@@ -837,6 +886,10 @@ export default function ControlPanel({
       save: {
         function: save,
         shortcut: "Ctrl+S",
+        disabled: layout.readOnly,
+      },
+      save_to_google_drive: {
+        function: saveToGoogleDrive,
         disabled: layout.readOnly,
       },
       save_as: {
